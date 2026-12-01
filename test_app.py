@@ -153,3 +153,14 @@ def test_correction_preserves_history():
         "/v1/clients/client-c/history", headers=HEADERS
     ).json()["transactions"]
     assert any(row["status"] == "reversed" for row in history)
+
+    balance = client.get(
+        "/v1/clients/client-c/balance", headers=HEADERS
+    ).json()
+    assert balance["balance_cents"] == 0
+
+    events = client.get("/v1/audit", headers=HEADERS).json()["events"]
+    assert any(
+        event["action"] == "correction" and event["details"] == "Wrong amount"
+        for event in events
+    )
